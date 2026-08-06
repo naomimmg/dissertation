@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Study 1 Simulation Conditions</title>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#EEF4F8; --grid:#D8E4EE; --navy:#2B3390; --ink:#111A33;
+    --pink:#E56C9C; --pinklight:#F2B7CF; --cream:#FFF8E7; --body:#3A4356;
+    --bluetitle:#3344BB;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    font-family:'Segoe UI', Calibri, Arial, sans-serif; color:var(--body);
+    background:var(--bg);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:64px 64px;
+    padding:40px 56px;
+  }
+  h1 { color:var(--ink); font-size:36px; font-weight:800; margin-bottom:8px; letter-spacing:-.5px; }
+  .sub { font-family:'VT323', 'Courier New', monospace; color:var(--ink); font-size:22px; margin-bottom:30px; }
+  .families { display:flex; gap:34px; flex-wrap:wrap; }
+
+  /* pixel window card */
+  .family {
+    flex:1; min-width:430px; background:var(--cream);
+    border:4px solid var(--navy);
+    box-shadow:8px 8px 0 rgba(43,51,144,.25);
+    position:relative;
+  }
+  .titlebar {
+    background:var(--pink); border-bottom:4px solid var(--navy);
+    display:flex; align-items:center; gap:8px; padding:10px 14px;
+  }
+  .dot { width:12px; height:12px; background:#fff; border:3px solid var(--navy); transform:rotate(45deg); }
+  .titlebar .name {
+    font-family:'Silkscreen', 'Courier New', monospace; color:var(--bluetitle);
+    font-size:17px; font-weight:700; margin:0 auto; letter-spacing:1px;
+  }
+  .inner { padding:20px 22px 24px; }
+  .inner h2 { color:var(--ink); font-size:21px; font-weight:800; margin-bottom:4px; }
+  .inner .note { font-family:'VT323', monospace; color:var(--navy); font-size:18px; margin-bottom:16px; }
+
+  .chips { display:flex; gap:12px; flex-wrap:wrap; }
+  .chip {
+    border:3px solid var(--navy); cursor:pointer; padding:11px 18px;
+    font-family:'Silkscreen', 'Courier New', monospace; font-size:13px; font-weight:700;
+    color:#fff; box-shadow:4px 4px 0 var(--navy);
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .md .chip { background:var(--navy); box-shadow:4px 4px 0 rgba(43,51,144,.4); }
+  .corr .chip { background:var(--pink); box-shadow:4px 4px 0 var(--navy); }
+  .chip:hover { transform:translate(-2px,-2px); }
+  .md .chip:hover { box-shadow:6px 6px 0 rgba(43,51,144,.4); }
+  .corr .chip:hover { box-shadow:6px 6px 0 var(--navy); }
+  .chip.active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--navy) !important; outline:3px dashed var(--pinklight); outline-offset:3px; }
+
+  .panel { max-height:0; overflow:hidden; transition:max-height .35s ease; }
+  .panel.open { max-height:300px; }
+  .panel-inner {
+    margin-top:18px; background:#fff; border:3px solid var(--navy);
+    padding:16px 18px; box-shadow:inset 0 0 0 3px var(--pinklight);
+  }
+  .panel-inner .label { font-family:'VT323', monospace; font-size:19px; color:var(--body); margin-bottom:12px; }
+  .panel-inner .label b { color:var(--navy); }
+  .tree { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .orig {
+    background:var(--pinklight); color:var(--ink); border:3px solid var(--navy);
+    font-family:'Silkscreen', monospace; font-weight:700; padding:10px 14px; font-size:12.5px;
+  }
+  .arrow { font-family:'VT323', monospace; color:var(--navy); font-size:26px; }
+  .reps { display:flex; gap:10px; flex-wrap:wrap; }
+  .rep {
+    background:var(--cream); color:var(--navy); border:3px solid var(--navy);
+    font-family:'Silkscreen', monospace; font-weight:700; padding:9px 12px; font-size:12px;
+    box-shadow:3px 3px 0 rgba(43,51,144,.3); animation:pop .25s ease both;
+  }
+  .rep:nth-child(2){animation-delay:.05s} .rep:nth-child(3){animation-delay:.1s}
+  .rep:nth-child(4){animation-delay:.15s} .rep:nth-child(5){animation-delay:.2s}
+  @keyframes pop { from{opacity:0; transform:scale(.8);} to{opacity:1; transform:scale(1);} }
+  .count { margin-left:auto; font-family:'VT323', monospace; color:var(--pink); font-size:22px; }
+  footer {
+    margin-top:30px; text-align:center;
+    font-family:'VT323', monospace; color:var(--body); font-size:19px;
+  }
+</style>
+</head>
+<body>
+<h1>Study 1 Simulation Conditions</h1>
+<div class="sub">&gt; click an original sample size to expand its replication conditions (Nr &ge; No). click again to collapse._</div>
+
+<div class="families">
+  <div class="family md">
+    <div class="titlebar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="name">MEAN DIFFERENCE</span></div>
+    <div class="inner">
+      <h2>Mean difference (&mu;<sub>1</sub> = &mu;<sub>2</sub> = 0)</h2>
+      <div class="note">Total N, original study — 10 equal-N conditions (40 unequal-N in appendix)</div>
+      <div class="chips" id="md-chips"></div>
+      <div class="panel" id="md-panel"><div class="panel-inner" id="md-detail"></div></div>
+    </div>
+  </div>
+  <div class="family corr">
+    <div class="titlebar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="name">CORRELATION</span></div>
+    <div class="inner">
+      <h2>Correlation (&rho; = 0)</h2>
+      <div class="note">N, original study — 15 conditions in total</div>
+      <div class="chips" id="corr-chips"></div>
+      <div class="panel" id="corr-panel"><div class="panel-inner" id="corr-detail"></div></div>
+    </div>
+  </div>
+</div>
+
+<footer>5,000 original–replication pairs per condition &nbsp;*&nbsp; all population effects are true nulls &nbsp;*&nbsp; only significant originals (Type I errors) retained</footer>
+
+<script>
+  const data = {
+    md:   { sizes:[20,50,100,500],       all:[20,50,100,500] },
+    corr: { sizes:[30,50,100,200,1000],  all:[30,50,100,200,1000] }
+  };
+  const fmt = n => n.toLocaleString('en-US');
+  let openKey = { md:null, corr:null };
+
+  function build(key){
+    const chips = document.getElementById(key+'-chips');
+    data[key].sizes.forEach(no => {
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.innerHTML = 'No=' + fmt(no);
+      b.onclick = () => toggle(key, no, b);
+      chips.appendChild(b);
+    });
+  }
+  function toggle(key, no, btn){
+    const panel = document.getElementById(key+'-panel');
+    const detail = document.getElementById(key+'-detail');
+    document.querySelectorAll('#'+key+'-chips .chip').forEach(c => c.classList.remove('active'));
+    if (openKey[key] === no){ panel.classList.remove('open'); openKey[key] = null; return; }
+    openKey[key] = no;
+    btn.classList.add('active');
+    const reps = data[key].all.filter(nr => nr >= no);
+    detail.innerHTML =
+      '<div class="label">&gt; replication conditions for <b>No = ' + fmt(no) + '</b>:</div>' +
+      '<div class="tree"><span class="orig">No=' + fmt(no) + '</span><span class="arrow">&raquo;</span>' +
+      '<span class="reps">' + reps.map(nr => '<span class="rep">Nr=' + fmt(nr) + '</span>').join('') + '</span>' +
+      '<span class="count">[' + reps.length + (reps.length===1?' condition]':' conditions]') + '</span></div>';
+    panel.classList.remove('open'); void panel.offsetWidth; panel.classList.add('open');
+  }
+  build('md'); build('corr');
+</script>
+</body>
+</html>
